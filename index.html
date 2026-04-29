@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tính Điểm THPT - Thông tư 22</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; line-height: 1.5; }
+        .container { max-width: 700px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { color: #1a73e8; text-align: center; border-bottom: 2px solid #e8f0fe; padding-bottom: 10px; }
+        .section { margin-bottom: 30px; padding: 15px; border: 1px solid #eee; border-radius: 8px; }
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px; font-weight: bold; }
+        button:hover { background: #1557b0; }
+        .result { margin-top: 15px; padding: 15px; background: #e8f0fe; border-radius: 5px; display: none; font-weight: bold; color: #1557b0; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .note { font-size: 12px; color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>CÔNG CỤ TÍNH ĐIỂM THPT</h2>
+
+    <div class="section">
+        <h3>1. Tính Điểm Một Môn</h3>
+        <label>Điểm Thường Xuyên (VD: 8, 9, 7.5)</label>
+        <input type="text" id="tx" placeholder="Các điểm cách nhau bởi dấu phẩy">
+        <div class="grid">
+            <div><label>Giữa kỳ</label><input type="number" id="gk" step="0.1"></div>
+            <div><label>Cuối kỳ</label><input type="number" id="ck" step="0.1"></div>
+        </div>
+        <button onclick="tinhMon()">Tính Điểm TB Môn</button>
+        <div id="kqMon" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>2. Xếp Loại Học Lực Cả Năm</h3>
+        <p class="note">* Nhập ĐTB cả năm của từng môn bên dưới</p>
+        <div class="grid" id="monDiem">
+            <div><label>Toán</label><input type="number" class="d" step="0.1"></div>
+            <div><label>Ngữ Văn</label><input type="number" class="d" step="0.1"></div>
+            <div><label>Ngoại Ngữ</label><input type="number" class="d" step="0.1"></div>
+            <div><label>Vật Lí</label><input type="number" class="d" step="0.1"></div>
+            <div><label>Địa Lí</label><input type="number" class="d" step="0.1"></div>
+            <div><label>Tin Học</label><input type="number" class="d" step="0.1"></div>
+            <div><label>Lịch Sử</label><input type="number" class="d" step="0.1"></div>
+            <div><label>Môn tự chọn khác</label><input type="number" class="d" step="0.1"></div>
+        </div>
+
+        <div class="grid" style="margin-top: 15px;">
+            <div>
+                <label>GD Quốc Phòng</label>
+                <select class="nx"><option value="Đạt">Đạt</option><option value="Chưa đạt">Chưa đạt</option></select>
+            </div>
+            <div>
+                <label>Thể Dục</label>
+                <select class="nx"><option value="Đạt">Đạt</option><option value="Chưa đạt">Chưa đạt</option></select>
+            </div>
+            <div>
+                <label>HĐ Trải Nghiệm</label>
+                <select class="nx"><option value="Đạt">Đạt</option><option value="Chưa đạt">Chưa đạt</option></select>
+            </div>
+            <div>
+                <label>GD Địa Phương</label>
+                <select class="nx"><option value="Đạt">Đạt</option><option value="Chưa đạt">Chưa đạt</option></select>
+            </div>
+        </div>
+
+        <button onclick="tinhHocLuc()" style="background: #34a853;">Xem Xếp Loại Tổng Kết</button>
+        <div id="kqHL" class="result"></div>
+    </div>
+</div>
+
+<script>
+    function tinhMon() {
+        let txVal = document.getElementById('tx').value;
+        let gk = parseFloat(document.getElementById('gk').value);
+        let ck = parseFloat(document.getElementById('ck').value);
+        
+        if(isNaN(gk) || isNaN(ck)) return alert("Vui lòng nhập điểm Giữa kỳ và Cuối kỳ");
+
+        let txs = txVal.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+        if(txs.length === 0) return alert("Vui lòng nhập ít nhất một cột điểm Thường xuyên");
+
+        let tongTX = txs.reduce((a, b) => a + b, 0);
+        let dtb = (tongTX + gk*2 + ck*3) / (txs.length + 5);
+        
+        let res = document.getElementById('kqMon');
+        res.style.display = 'block';
+        res.innerHTML = "ĐTB Môn: " + dtb.toFixed(1);
+    }
+
+    function xetHocLuc(diemArr, nxArr) {
+        let tatcaNXDat = nxArr.every(v => v === "Đạt");
+        let soMonTren8 = diemArr.filter(d => d >= 8.0).length;
+        let soMonTren65 = diemArr.filter(d => d >= 6.5).length;
+        let soMonTren5 = diemArr.filter(d => d >= 5.0).length;
+        let minDiem = Math.min(...diemArr);
+
+        // Mức Tốt
+        if (tatcaNXDat && minDiem >= 6.5 && soMonTren8 >= 6) return 4;
+        // Mức Khá
+        if (tatcaNXDat && minDiem >= 5.0 && soMonTren65 >= 6) return 3;
+        // Mức Đạt
+        if (nxArr.filter(v => v === "Đạt").length >= 3 && minDiem >= 3.5 && soMonTren5 >= 6) return 2;
+        return 1; // Chưa đạt
+    }
+
+    function tinhHocLuc() {
+        let diemInputs = document.querySelectorAll('.d');
+        let nxSelects = document.querySelectorAll('.nx');
+        
+        let diemArr = [];
+        for(let i of diemInputs) {
+            if(i.value === "") return alert("Vui lòng nhập đủ điểm cả năm của 8 môn");
+            diemArr.push(parseFloat(i.value));
+        }
+        
+        let nxArr = [];
+        for(let s of nxSelects) nxArr.push(s.value);
+
+        let gpa8mon = (diemArr.reduce((a, b) => a + b, 0) / 8).toFixed(2);
+        let mucHienTai = xetHocLuc(diemArr, nxArr);
+        
+        // Kiểm tra nâng mức (Chiếu cố theo TT22)
+        let mucNang = mucHienTai;
+        if(mucHienTai < 4) {
+            let target = mucHienTai + 1;
+            let duocNang = false;
+            // Thử giả định từng môn đơn lẻ để nâng hạng
+            for(let i=0; i<diemArr.length; i++) {
+                let copy = [...diemArr]; copy[i] = 10;
+                if(xetHocLuc(copy, nxArr) >= target) { duocNang = true; break; }
+            }
+            if(duocNang) mucNang = target;
+        }
+
+        const labels = ["", "Chưa đạt", "Đạt", "Khá", "Tốt"];
+        let kq = document.getElementById('kqHL');
+        kq.style.display = 'block';
+        kq.innerHTML = "ĐTB 8 môn (GPA): " + gpa8mon + "<br>Xếp loại học lực: " + labels[mucNang];
+        if(mucNang > mucHienTai) kq.innerHTML += "<br><span style='font-size:12px; color:red'>(Đã áp dụng luật điều chỉnh nâng mức)</span>";
+    }
+</script>
+</body>
+</html>
